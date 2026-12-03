@@ -1,0 +1,5 @@
+model,MAE_MWh,RMSE_MWh,MASE,vs_persistence_%,DM_p
+Chronos,23683.8,29988.2,2.249,2.8,0.4314
+persistence,24377.3,32677.3,2.315,0.0,
+Hybrid tuned,24730.8,33339.0,2.348,-1.5,0.7454
+LSTM tuned,25319.9,33998.4,2.404,-3.9,0.4372

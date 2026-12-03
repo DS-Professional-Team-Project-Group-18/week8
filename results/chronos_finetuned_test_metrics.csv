@@ -1,0 +1,4 @@
+model,MAE_MWh,RMSE_MWh,MASE,vs_persistence_%,band_10_90_%,DM_p
+persistence,24377.3,32677.3,2.315,0.0,,
+Chronos zero-shot,23683.8,29988.2,2.249,2.8,,0.4314
+Chronos fine-tuned,22886.0,29498.3,2.173,6.1,80.4,0.0452

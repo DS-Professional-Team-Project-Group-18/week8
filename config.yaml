@@ -1,0 +1,44 @@
+# Team 18 - Next-day thermal constraint volume forecasting
+# All paths are relative to the project root.
+
+paths:
+  raw: data/raw
+  processed: data/processed
+  results: results
+  models: models
+
+neso:
+  # CKAN API used to list the files in each dataset
+  api: https://api.neso.energy/api/3/action/package_show
+  attribution: "Supported by National Energy SO Open Data"
+  datasets:
+    constraint_breakdown:
+      package_id: fb56b46e-cef3-4eb8-9294-0ca19769b7eb
+      page: https://neso.energy/data-portal/constraint-breakdown
+    generation_mix:
+      package_id: 88313ae5-94e4-4ddc-a790-593554d8c6b9
+      page: https://www.neso.energy/data-portal/historic-generation-mix/historic_gb_generation_mix
+    day_ahead_flows:
+      package_id: cf3cbc92-2d5d-4c2b-bd29-e11a21070b26
+      page: https://neso.energy/data-portal/day-ahead-constraint-flows-and-limits
+
+timezone: Europe/London
+
+data:
+  start_date: "2017-04-01"   # first day of the target data (FY 2017-18)
+  min_periods_per_day: 46    # drop UK days with fewer half-hours than this
+  max_interpolate_periods: 2 # gaps in half-hourly data we fill
+  limit_sentinel: 99999      # D3 "no limit" value
+
+split:                       # financial years, 1 April - 31 March
+  train_end: "2024-03-31"
+  val_start: "2024-04-02"    # one-day gap after train_end
+  val_end: "2025-03-31"
+  test_start: "2025-04-02"   # one-day gap after val_end
+  test_end: "2026-03-31"
+
+features:
+  lags: [1, 2, 7]
+  rolling_windows: [7, 28]
+
+seed: 42

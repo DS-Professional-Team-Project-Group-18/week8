@@ -1,0 +1,5 @@
+model,precision,recall,F1,ROC_AUC,PR_AUC,alerts
+yesterday was a spike,0.341,0.341,0.341,,,41
+windy rule,0.238,0.585,0.338,,,101
+logistic regression (cut 0.75),0.27,0.805,0.405,0.817,0.323,122
+gradient boosting (cut 0.1),0.199,0.878,0.324,0.772,0.248,181

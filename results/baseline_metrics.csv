@@ -1,0 +1,7 @@
+split,model,days,MAE_MWh,RMSE_MWh,MASE,DM_vs_persistence_p
+val,persistence,364,20713.0,28924.6,1.967,
+val,seasonal_naive_7d,364,31452.5,40567.2,2.986,0.0
+val,moving_average_7d,364,23396.3,30187.3,2.221,0.0137
+test,persistence,356,24456.5,32830.5,2.322,
+test,seasonal_naive_7d,356,37904.7,48921.1,3.599,0.0
+test,moving_average_7d,356,28341.3,35772.6,2.691,0.0044

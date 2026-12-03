@@ -1,0 +1,3 @@
+model,days,MAE_MWh,RMSE_MWh,vs_persistence_%,DM_p
+persistence,364,20713.0,28924.6,0.0,
+Hybrid tuned,364,20678.0,28521.7,0.2,0.9684

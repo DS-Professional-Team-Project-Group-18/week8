@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env
+.DS_Store
+models/*.pt
+.ipynb_checkpoints/
+_old_bundles/
+models/*.pkl
+data/raw/
+Untitled*.ipynb
+
+# fine-tuned Chronos model (about 190 MB, too big for GitHub; rebuild with notebook 11)
+models/chronos_bolt_small_finetuned/

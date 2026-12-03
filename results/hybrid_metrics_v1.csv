@@ -1,0 +1,4 @@
+model,days,MAE_MWh,RMSE_MWh,DM_p
+persistence,364,20713.0,28924.6,
+sarimax,364,22598.1,31435.8,0.0595
+hybrid,364,21080.2,29388.1,0.685

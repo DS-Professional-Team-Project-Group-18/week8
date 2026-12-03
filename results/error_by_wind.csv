@@ -1,0 +1,5 @@
+wind_group,persistence,LSTM tuned,Hybrid tuned,Chronos,Chronos fine-tuned
+low,14659.0,14583.0,14727.0,15130.0,14536.0
+medium-low,24650.0,24614.0,23633.0,23337.0,23213.0
+medium-high,26540.0,31552.0,28057.0,28929.0,27021.0
+high,31687.0,30591.0,32530.0,27394.0,26824.0
