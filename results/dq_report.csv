@@ -1,14 +1,18 @@
 dataset,check,status,detail
 D1,"one row per day, no gaps",WARN,3521 days; 3 missing e.g. 2025-04-08
-D1,duplicate dates,PASS,0 duplicates
+D1,duplicate dates in raw files,PASS,0 duplicate rows found and removed while loading
+D1,duplicate dates after cleaning,PASS,0 duplicates
 D1,missing thermal volume,PASS,0 missing
 D1,sign of thermal volume,WARN,"2888 negative, 352 zero, 281 positive days; min -143,368, max 37,840"
 D2,no missing half-hours,PASS,0 missing
-D2,duplicate timestamps,PASS,0 duplicates
+D2,duplicate timestamps in raw files,PASS,0 duplicate rows found and removed while loading
+D2,duplicate timestamps after cleaning,PASS,0 duplicates
 D2,no negative generation,PASS,none
+D2,no zero total generation,PASS,0 half-hours with zero generation (wind share set to missing)
 D2,missing WIND,PASS,0 missing
 D2,missing GENERATION,PASS,0 missing
-D3,"unique (group, timestamp)",PASS,0 duplicates
+D3,duplicate rows in raw files,WARN,1392 duplicate rows found and removed while loading
+D3,"unique (group, timestamp) apart from clock changes",PASS,0 unexpected repeats; 82 repeated clock-change readings kept
 D3,missing or sentinel limits,WARN,12318 limits missing after cleaning
 D3,constraint groups per day,WARN,9-19 groups per day; 32 in total
 D3,date range,PASS,2023-01-01 to 2026-12-04
