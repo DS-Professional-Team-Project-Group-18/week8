@@ -60,6 +60,7 @@ def test_diebold_mariano_handles_different_missing_days():
 
 def test_one_missing_day_is_warn_not_fail():
     from src.data.quality import check_constraint_breakdown
+
     dates = pd.date_range("2024-01-01", periods=200, freq="D").delete(50)
     d1 = pd.DataFrame({"date": dates, "thermal_volume_signed": -1.0})
     assert check_constraint_breakdown(d1)[0]["status"] == "WARN"

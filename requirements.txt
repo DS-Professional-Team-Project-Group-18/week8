@@ -12,7 +12,8 @@ torch>=2.2                 # LSTM
 chronos-forecasting>=2.0   # Chronos-Bolt pre-trained model
 optuna>=3.5                # hyperparameter tuning
 scikit-learn>=1.3          # spike detector (notebook 12)
-# App and charts
+# Notebooks, app and charts
+ipywidgets>=8              # progress bars in notebooks 04-06
 streamlit>=1.50               # app (Altair charts come with Streamlit)
 matplotlib>=3.8
 # Testing and code quality

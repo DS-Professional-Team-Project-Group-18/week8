@@ -30,13 +30,13 @@ def test_threshold_uses_only_previous_days():
     changed = t["target"].copy()
     changed.iloc[400] = 1e9
     after = spike_threshold(changed)
-    assert before.iloc[400] == pytest.approx(after.iloc[400])   # the day itself is not in its own threshold
-    assert after.iloc[401] > before.iloc[401]                   # but the next day's threshold sees it
+    assert before.iloc[400] == pytest.approx(after.iloc[400])  # the day itself is not in its own threshold
+    assert after.iloc[401] > before.iloc[401]  # but the next day's threshold sees it
 
 
 def test_label_is_about_ten_percent_and_missing_at_start():
     lab = spike_label(toy_table()["target"])
-    assert lab.iloc[:100].isna().all()                          # not enough history yet
+    assert lab.iloc[:100].isna().all()  # not enough history yet
     assert 0.03 < lab.dropna().mean() < 0.2
     assert set(lab.dropna().unique()) <= {0.0, 1.0}
 

@@ -19,9 +19,11 @@ def test_find_column_requires_exactly_one_match():
 
 def test_constraint_breakdown_combines_years_and_keeps_latest_duplicate(tmp_path):
     pd.DataFrame({"Date": ["2018-03-31"], "Thermal Volume": [-5], "Thermal Cost": [10]}).to_csv(
-        tmp_path / "constraint-breakdown-2017-2018.csv", index=False)
-    pd.DataFrame({"Date": ["2018-03-31", "2018-04-01"], "Thermal Volume": [-7, 3],
-                  "Thermal Cost": [11, 2]}).to_csv(tmp_path / "constraint-breakdown-2018-2019.csv", index=False)
+        tmp_path / "constraint-breakdown-2017-2018.csv", index=False
+    )
+    pd.DataFrame({"Date": ["2018-03-31", "2018-04-01"], "Thermal Volume": [-7, 3], "Thermal Cost": [11, 2]}).to_csv(
+        tmp_path / "constraint-breakdown-2018-2019.csv", index=False
+    )
     d1 = load_constraint_breakdown(tmp_path)
     assert len(d1) == 2
     assert d1.loc[d1["date"] == "2018-03-31", "thermal_volume_signed"].item() == -7
@@ -33,12 +35,14 @@ def test_missing_folder_contents_raise(tmp_path):
 
 
 def test_day_ahead_cleaning_sentinel_duplicates_and_mixed_timestamps(tmp_path):
-    pd.DataFrame({
-        "Constraint Group": ["B6", "B6", "B6", "SC1"],
-        "Date (GMT/BST)": ["2023-10-28T00:00", "2023-10-28T00:00:00", "2023-10-28T00:30:00", "2023-10-28T00:00"],
-        "Limit (MW)": [5000, 5000, 99999, 0],
-        "Flow (MW)": [-2500, -2500, 100, 50],
-    }).to_csv(tmp_path / "da.csv", index=False)
+    pd.DataFrame(
+        {
+            "Constraint Group": ["B6", "B6", "B6", "SC1"],
+            "Date (GMT/BST)": ["2023-10-28T00:00", "2023-10-28T00:00:00", "2023-10-28T00:30:00", "2023-10-28T00:00"],
+            "Limit (MW)": [5000, 5000, 99999, 0],
+            "Flow (MW)": [-2500, -2500, 100, 50],
+        }
+    ).to_csv(tmp_path / "da.csv", index=False)
     d3 = load_day_ahead(tmp_path)
     assert d3["timestamp_local"].notna().all()
     assert len(d3) == 3  # one duplicate removed

@@ -58,13 +58,25 @@ def make_project(tmp_path: Path, with_table=True, with_results=True) -> Path:
         res = tmp_path / "results"
         res.mkdir()
         test_days = pd.date_range("2025-04-02", "2026-03-31", freq="D").drop(MISSING_DAY)
-        preds = pd.DataFrame({"actual": target.loc[test_days],
-                              "persistence": target.shift(1).loc[test_days],
-                              "Chronos": target.loc[test_days] * 0.9}, index=test_days)
+        preds = pd.DataFrame(
+            {
+                "actual": target.loc[test_days],
+                "persistence": target.shift(1).loc[test_days],
+                "Chronos": target.loc[test_days] * 0.9,
+            },
+            index=test_days,
+        )
         preds.to_csv(res / "test_predictions.csv")
-        pd.DataFrame({"model": ["Chronos", "persistence"], "MAE_MWh": [100.0, 120.0], "RMSE_MWh": [150.0, 170.0],
-                      "MASE": [0.9, 1.0], "vs_persistence_%": [16.7, 0.0], "DM_p": [0.04, None]}
-                     ).to_csv(res / "test_metrics_final.csv", index=False)
+        pd.DataFrame(
+            {
+                "model": ["Chronos", "persistence"],
+                "MAE_MWh": [100.0, 120.0],
+                "RMSE_MWh": [150.0, 170.0],
+                "MASE": [0.9, 1.0],
+                "vs_persistence_%": [16.7, 0.0],
+                "DM_p": [0.04, None],
+            }
+        ).to_csv(res / "test_metrics_final.csv", index=False)
     return tmp_path / "app.py"
 
 
@@ -146,13 +158,29 @@ def add_final_results(app_file: Path) -> None:
     res = app_file.parent / "results"
     preds = pd.read_csv(res / "test_predictions.csv", index_col=0, parse_dates=True)
     pd.DataFrame({"actual": preds["actual"], "Chronos fine-tuned": preds["actual"] * 0.95}).to_csv(
-        res / "chronos_finetuned_test_predictions.csv")
-    pd.DataFrame({"model": ["persistence", "Chronos fine-tuned"], "MAE_MWh": [120.0, 90.0], "RMSE_MWh": [170.0, 140.0],
-                  "MASE": [1.0, 0.8], "vs_persistence_%": [0.0, 25.0], "band_10_90_%": [None, 80.4],
-                  "DM_p": [None, 0.03]}).to_csv(res / "chronos_finetuned_test_metrics.csv", index=False)
-    pd.DataFrame({"model": ["Ensemble (tuned w)", "Chronos"], "MAE_MWh": [95.0, 100.0], "RMSE_MWh": [145.0, 150.0],
-                  "MASE": [0.85, 0.9], "vs_persistence_%": [20.8, 16.7], "DM_p": [0.04, 0.04]}).to_csv(
-        res / "ensemble_test_metrics.csv", index=False)
+        res / "chronos_finetuned_test_predictions.csv"
+    )
+    pd.DataFrame(
+        {
+            "model": ["persistence", "Chronos fine-tuned"],
+            "MAE_MWh": [120.0, 90.0],
+            "RMSE_MWh": [170.0, 140.0],
+            "MASE": [1.0, 0.8],
+            "vs_persistence_%": [0.0, 25.0],
+            "band_10_90_%": [None, 80.4],
+            "DM_p": [None, 0.03],
+        }
+    ).to_csv(res / "chronos_finetuned_test_metrics.csv", index=False)
+    pd.DataFrame(
+        {
+            "model": ["Ensemble (tuned w)", "Chronos"],
+            "MAE_MWh": [95.0, 100.0],
+            "RMSE_MWh": [145.0, 150.0],
+            "MASE": [0.85, 0.9],
+            "vs_persistence_%": [20.8, 16.7],
+            "DM_p": [0.04, 0.04],
+        }
+    ).to_csv(res / "ensemble_test_metrics.csv", index=False)
 
 
 def test_fine_tuned_model_is_used_when_saved(tmp_path):
@@ -177,8 +205,10 @@ def test_past_day_and_comparison_include_fine_tuned_and_ensemble(tmp_path):
 
 def test_forecast_page_shows_pressure_level_and_estimate_warning(tmp_path):
     at = run_page(make_project(tmp_path), "Tomorrow's forecast")
-    assert any("Constraint pressure on" in m.value and any(w in m.value for w in ["Low", "Medium", "High"])
-               for m in at.markdown)
+    assert any(
+        "Constraint pressure on" in m.value and any(w in m.value for w in ["Low", "Medium", "High"])
+        for m in at.markdown
+    )
     assert any("estimate, not a guaranteed outcome" in i.value for i in at.info)
 
 
@@ -221,10 +251,10 @@ def test_forecast_is_for_tomorrow_when_data_is_recent(tmp_path):
     at = run_page(make_recent_project(tmp_path, days_behind=10), "Tomorrow's forecast")
     assert not at.exception
     tomorrow = pd.Timestamp.today().normalize() + pd.Timedelta(days=1)
-    assert at.radio(key="forecast_for").value.startswith("Tomorrow")                  # tomorrow is the default choice
+    assert at.radio(key="forecast_for").value.startswith("Tomorrow")  # tomorrow is the default choice
     assert f"{tomorrow:%d %B %Y}" in at.markdown[0].value
     assert "11 day(s) after the latest data" in at.markdown[0].value
-    assert any("1-2 weeks late" in w.value for w in at.warning)      # explains the longer horizon
+    assert any("1-2 weeks late" in w.value for w in at.warning)  # explains the longer horizon
     assert not at.metric[0].value.startswith("-")
 
 

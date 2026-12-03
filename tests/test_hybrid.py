@@ -23,12 +23,15 @@ def toy_table(n=200, seed=0):
     idx = pd.date_range("2023-01-01", periods=n, freq="D")
     wind = rng.uniform(1000, 10000, n)
     target = np.abs(2 * wind + rng.normal(0, 2000, n))
-    t = pd.DataFrame({
-        "target": target,
-        "wind_mean_mw_lag1": np.roll(wind, 1),
-        "is_weekend": (idx.day_of_week >= 5).astype(int),
-        "is_bank_holiday": 0,
-    }, index=idx)
+    t = pd.DataFrame(
+        {
+            "target": target,
+            "wind_mean_mw_lag1": np.roll(wind, 1),
+            "is_weekend": (idx.day_of_week >= 5).astype(int),
+            "is_bank_holiday": 0,
+        },
+        index=idx,
+    )
     t["target_lag1"] = t["target"].shift(1)
     t["target_roll7_mean"] = t["target"].shift(1).rolling(7, min_periods=2).mean()
     return t
@@ -39,8 +42,8 @@ def test_exog_scaled_on_training_days_only():
     train = t.index[:150]
     ex = make_exog(t, train)
     assert list(ex.columns) == EXOG_COLUMNS
-    assert abs(ex.loc[train, "wind_mean_mw_lag1"].mean()) < 1e-9   # mean 0 on training days
-    assert not ex.isna().any().any()                                  # constant column did not create NaN
+    assert abs(ex.loc[train, "wind_mean_mw_lag1"].mean()) < 1e-9  # mean 0 on training days
+    assert not ex.isna().any().any()  # constant column did not create NaN
 
 
 def test_exog_missing_column_raises():
@@ -62,7 +65,7 @@ def test_forecast_does_not_use_the_same_day():
     t2.loc[day, "target"] *= 50
     after = sarimax_forecast_log(res, t2, ex)
 
-    assert before.loc[day] == pytest.approx(after.loc[day])           # same day: unchanged
+    assert before.loc[day] == pytest.approx(after.loc[day])  # same day: unchanged
     assert before.loc[t.index[171]] != pytest.approx(after.loc[t.index[171]])  # next day: does change
 
 

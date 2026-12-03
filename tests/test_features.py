@@ -19,8 +19,13 @@ def half_hours(start_utc: str, end_utc: str, wind: float = 100.0) -> pd.DataFram
 
 def daily_target(days: int, start: str = "2024-01-01") -> pd.DataFrame:
     dates = pd.date_range(start, periods=days, freq="D")
-    return pd.DataFrame({"date": dates, "thermal_volume_signed": -np.arange(days, dtype=float),
-                         "thermal_cost": np.arange(days, dtype=float)})
+    return pd.DataFrame(
+        {
+            "date": dates,
+            "thermal_volume_signed": -np.arange(days, dtype=float),
+            "thermal_cost": np.arange(days, dtype=float),
+        }
+    )
 
 
 def test_to_uk_date_summer_late_evening_is_next_day():
@@ -42,12 +47,15 @@ def test_normal_day_gives_one_row_with_correct_mean():
     assert daily["wind_share_pct"].iloc[0] == pytest.approx(20.0)
 
 
-@pytest.mark.parametrize("start,end,expected", [
-    # spring forward: UK day 31 Mar 2024 runs 00:00 UTC to 23:00 UTC -> 46 periods
-    ("2024-03-31 00:00", "2024-03-31 23:00", 46),
-    # autumn back: UK day 27 Oct 2024 runs 23:00 UTC 26 Oct to 00:00 UTC 28 Oct -> 50 periods
-    ("2024-10-26 23:00", "2024-10-28 00:00", 50),
-])
+@pytest.mark.parametrize(
+    "start,end,expected",
+    [
+        # spring forward: UK day 31 Mar 2024 runs 00:00 UTC to 23:00 UTC -> 46 periods
+        ("2024-03-31 00:00", "2024-03-31 23:00", 46),
+        # autumn back: UK day 27 Oct 2024 runs 23:00 UTC 26 Oct to 00:00 UTC 28 Oct -> 50 periods
+        ("2024-10-26 23:00", "2024-10-28 00:00", 50),
+    ],
+)
 def test_clock_change_days_keep_46_or_50_periods(start, end, expected):
     daily = aggregate_generation_daily(half_hours(start, end))
     assert expected in daily["n_periods"].tolist()
@@ -97,8 +105,13 @@ def test_cheat_feature_is_caught():
 def test_split_has_one_day_gap_and_no_overlap():
     idx = pd.date_range("2023-01-01", "2026-04-30", freq="D")
     table = pd.DataFrame({"target": 1.0}, index=idx)
-    split = {"train_end": "2024-03-31", "val_start": "2024-04-02", "val_end": "2025-03-31",
-             "test_start": "2025-04-02", "test_end": "2026-03-31"}
+    split = {
+        "train_end": "2024-03-31",
+        "val_start": "2024-04-02",
+        "val_end": "2025-03-31",
+        "test_start": "2025-04-02",
+        "test_end": "2026-03-31",
+    }
     p = split_by_date(table, split)
     assert p["train"].index.max() < p["val"].index.min() - pd.Timedelta(days=1)
     assert p["val"].index.max() < p["test"].index.min() - pd.Timedelta(days=1)
@@ -107,6 +120,13 @@ def test_split_has_one_day_gap_and_no_overlap():
 
 def test_split_out_of_order_raises():
     with pytest.raises(ValueError):
-        split_by_date(pd.DataFrame(), {"train_end": "2025-01-01", "val_start": "2024-01-01",
-                                       "val_end": "2024-06-01", "test_start": "2025-02-01",
-                                       "test_end": "2025-03-01"})
+        split_by_date(
+            pd.DataFrame(),
+            {
+                "train_end": "2025-01-01",
+                "val_start": "2024-01-01",
+                "val_end": "2024-06-01",
+                "test_start": "2025-02-01",
+                "test_end": "2025-03-01",
+            },
+        )

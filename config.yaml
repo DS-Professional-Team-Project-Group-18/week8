@@ -6,6 +6,7 @@ paths:
   processed: data/processed
   results: results
   models: models
+  incoming: data/incoming   # browser downloads for src.data.import_downloads
 
 neso:
   # CKAN API used to list the files in each dataset
@@ -29,6 +30,7 @@ data:
   min_periods_per_day: 46    # drop UK days with fewer half-hours than this
   max_interpolate_periods: 2 # gaps in half-hourly data we fill
   limit_sentinel: 99999      # D3 "no limit" value
+  snapshot: latest           # or a date such as "20261203" to always use that snapshot
 
 split:                       # financial years, 1 April - 31 March
   train_end: "2024-03-31"
@@ -41,4 +43,4 @@ features:
   lags: [1, 2, 7]
   rolling_windows: [7, 28]
 
-seed: 42
+seed: 42                     # used by notebooks and src.models.lstm

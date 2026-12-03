@@ -98,7 +98,7 @@ and 11. Without the fine-tuned model folder it falls back to zero-shot Chronos. 
 **4. Tests and code standard**
 
 ```bash
-python3 -m pytest    # 62 unit, leakage and app tests (also run automatically on GitHub Actions)
+python3 -m pytest    # 88 unit, leakage and app tests (also run automatically on GitHub Actions)
 ruff check .         # coding standard (PEP 8, line length 120)
 ```
 
@@ -113,7 +113,8 @@ src/models/            baselines.py, lstm.py, hybrid.py (SARIMAX part and hybrid
 src/evaluation/        metrics.py (MAE, RMSE, MASE, skill score, Diebold–Mariano)
 notebooks/             01–12, step by step
 .github/workflows/     tests.yml (runs ruff and pytest on every push)
-tests/                 pytest: data loading, features, spike features, LSTM, hybrid, metrics, app
+tests/                 pytest: data loading, features, spike features, LSTM, hybrid, metrics, app,
+                       and test_review_fixes.py (one test per fix from our internal code review)
 data/raw/              dated snapshots of NESO downloads (never edited; not on GitHub, too large)
 data/processed/        modelling tables
 models/                trained models, incl. chronos_bolt_small_finetuned/ (not on GitHub; rebuild with notebooks 05, 06, 11)
@@ -127,6 +128,10 @@ results/               reports, predictions and metrics
   values are turn-down actions, and they are the large majority of days. Our question is **how big** tomorrow's
   constraint action will be, so the size is used and the signed value is kept (`thermal_volume_signed`). Limitation:
   the daily value is a net figure, so turn-up and turn-down actions on the same day can partly cancel.
+- **Data quality:** `results/dq_report.csv` shows duplicates found in the raw files; any FAIL stops
+  `src.run_pipeline`. Set `data: snapshot:` in config.yaml to a date (e.g. "20261203") to always use that snapshot.
+- **Safe model files:** models are loaded with `torch.load(weights_only=True)`; SARIMAX settings are saved as JSON,
+  not pickle.
 - **Spike day:** volume in the top 10% of the previous 365 days (threshold moves with the level; no leakage).
 - **No leakage:** every feature for day D uses data dated D−1 or earlier (calendar fields excepted). Tested in
   `tests/test_features.py` and `tests/test_hybrid.py`.

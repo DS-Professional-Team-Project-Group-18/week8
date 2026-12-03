@@ -40,12 +40,42 @@ SPIKE_FEATURES = [
 
 
 def spike_threshold(target: pd.Series, window: int = SPIKE_WINDOW, q: float = SPIKE_QUANTILE) -> pd.Series:
-    """Spike threshold for day D: the q-quantile of the previous ``window`` days (D is not included)."""
+    """Spike threshold for each day: the ``q``-quantile of the previous ``window`` days.
+
+    Parameters
+    ----------
+    target : pd.Series
+        Daily target series.
+    window : int, optional
+        Number of previous days (day D itself is not included).
+    q : float, optional
+        Quantile (0.9 = top 10%).
+
+    Returns
+    -------
+    pd.Series
+        Threshold per day; missing until half a window of history exists.
+    """
     return target.shift(1).rolling(window, min_periods=window // 2).quantile(q)
 
 
 def spike_label(target: pd.Series, window: int = SPIKE_WINDOW, q: float = SPIKE_QUANTILE) -> pd.Series:
-    """1 if the day's volume is at or above its threshold, 0 if below, missing if either is unknown."""
+    """Label each day 1 (spike) if its volume is at or above its threshold, else 0.
+
+    Parameters
+    ----------
+    target : pd.Series
+        Daily target series.
+    window : int, optional
+        Days of history for the threshold.
+    q : float, optional
+        Threshold quantile.
+
+    Returns
+    -------
+    pd.Series
+        Labels named ``spike``; missing where the volume or threshold is unknown.
+    """
     thr = spike_threshold(target, window, q)
     label = (target >= thr).astype(float)
     label[target.isna() | thr.isna()] = np.nan
@@ -54,6 +84,17 @@ def spike_label(target: pd.Series, window: int = SPIKE_WINDOW, q: float = SPIKE_
 
 def add_spike_features(table: pd.DataFrame) -> pd.DataFrame:
     """Return a copy of the daily table with the extra spike features added.
+
+    Parameters
+    ----------
+    table : pd.DataFrame
+        Daily modelling table.
+
+    Returns
+    -------
+    pd.DataFrame
+        A copy with ``lag1_vs_roll28``, ``change_1d``, ``volatility_7d``, ``max_7d``,
+        ``spikes_last_28d``, ``wind_change_1d`` and ``wind_vs_roll28`` added.
 
     Raises
     ------
@@ -65,7 +106,7 @@ def add_spike_features(table: pd.DataFrame) -> pd.DataFrame:
     if missing:
         raise KeyError(f"Columns missing from the model table: {missing}")
     t = table.copy()
-    past = t["target"].shift(1)                      # yesterday's volume: everything below uses D-1 or earlier
+    past = t["target"].shift(1)  # yesterday's volume: everything below uses D-1 or earlier
     t["lag1_vs_roll28"] = t["target_lag1"] / t["target_roll28_mean"].replace(0, np.nan)
     t["change_1d"] = t["target_lag1"] - t["target_lag2"]
     t["volatility_7d"] = past.rolling(7, min_periods=4).std()
