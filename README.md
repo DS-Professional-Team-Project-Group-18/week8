@@ -98,7 +98,7 @@ and 11. Without the fine-tuned model folder it falls back to zero-shot Chronos. 
 **4. Tests and code standard**
 
 ```bash
-python3 -m pytest    # 88 unit, leakage and app tests (also run automatically on GitHub Actions)
+python3 -m pytest    # 97 unit, leakage, integration and app tests (also run automatically on GitHub Actions)
 ruff check .         # coding standard (PEP 8, line length 120)
 ```
 
